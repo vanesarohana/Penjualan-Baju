@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlowUp Fashion | Struk Belanja Otomatis</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #fffafb;
+        }
+
+        .font-playfair {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .receipt-border {
+            border: 2px dashed #e2e8f0;
+        }
+
+        /* Animasi fade in */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        .bg-rose-gold {
+            background: linear-gradient(135deg, #e5b2a4 0%, #d19a8e 100%);
+        }
+
+        .text-rose-gold {
+            color: #b07d72;
+        }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- HEADER -->
+    <nav class="bg-white border-b sticky top-0 z-40">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-playfair font-bold text-rose-gold tracking-wider">GLOWUP FASHION</h1>
+            <div id="live-clock" class="text-sm font-medium text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+                00/00/0000 | 00:00:00
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- DAFTAR PRODUK (KIRI & TENGAH) -->
+        <div class="lg:col-span-2">
+            <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+                <i data-lucide="sparkles" class="text-rose-gold"></i> Koleksi Terbaru
+            </h2>
+            <div id="product-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Produk akan di-render via JS -->
+            </div>
+        </div>
+
+        <!-- KERANJANG & CHECKOUT (KANAN) -->
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-2xl shadow-sm border p-6 sticky top-24">
+                <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+                    <i data-lucide="shopping-cart"></i> Keranjang
+                </h2>
+
+                <div id="cart-container" class="space-y-4 max-h-[400px] overflow-y-auto mb-6 pr-2">
+                    <!-- Item keranjang di sini -->
+                    <p id="empty-cart-text" class="text-gray-400 text-center py-8">Keranjang belanja kosong</p>
+                </div>
+
+                <div class="border-t pt-4 space-y-3">
+                    <!-- Metode Pembayaran -->
+                    <div class="mb-4">
+                        <label class="text-sm font-semibold text-gray-600 block mb-2">Metode Pembayaran:</label>
+                        <select id="payment-method" class="w-full p-2.5 bg-gray-50 border rounded-lg focus:ring-2 focus:ring-rose-200 outline-none text-sm">
+                            <option value="Transfer Bank">Transfer Bank (BCA/Mandiri)</option>
+                            <option value="E-Wallet">E-Wallet (GoPay/OVO/Dana)</option>
+                            <option value="Kartu Kredit">Kartu Kredit / Visa</option>
+                        </select>
+                    </div>
+
+                    <div class="flex justify-between items-center text-lg font-bold">
+                        <span>Total</span>
+                        <span id="total-price" class="text-rose-gold">Rp 0</span>
+                    </div>
+
+                    <button onclick="processPayment()" id="btn-pay" disabled class="w-full bg-rose-gold text-white py-4 rounded-xl font-bold mt-4 shadow-lg opacity-50 cursor-not-allowed hover:brightness-105 transition-all">
+                        PROSES PEMBAYARAN
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL STRUK BELANJA -->
+    <div id="receipt-modal" class="fixed inset-0 bg-black/60 z-[100] hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl overflow-hidden animate-fade">
+            <div class="p-8">
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-playfair font-bold text-rose-gold">GLOWUP FASHION</h2>
+                    <p class="text-xs text-gray-400 uppercase tracking-widest mt-1">Struk Belanja Digital</p>
+                </div>
+
+                <div class="receipt-border p-4 bg-gray-50 rounded-lg mb-6 text-sm">
+                    <div class="flex justify-between mb-1">
+                        <span class="text-gray-500">Tanggal:</span>
+                        <span id="rec-date" class="font-medium"></span>
+                    </div>
+                    <div class="flex justify-between mb-1">
+                        <span class="text-gray-500">Waktu:</span>
+                        <span id="rec-time" class="font-medium"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Metode:</span>
+                        <span id="rec-payment" class="font-medium"></span>
+                    </div>
+                </div>
+
+                <div id="rec-items" class="space-y-3 mb-6 text-sm border-b pb-4">
+                    <!-- Item struk di sini -->
+                </div>
+
+                <div class="flex justify-between text-xl font-bold text-gray-900 mb-8">
+                    <span>TOTAL AKHIR</span>
+                    <span id="rec-total"></span>
+                </div>
+
+                <button onclick="closeModal()" class="w-full py-3 border-2 border-rose-200 text-rose-gold font-bold rounded-xl hover:bg-rose-50 transition">
+                    Tutup & Belanja Lagi
+                </button>
+            </div>
+            <div class="bg-rose-gold h-2"></div>
+        </div>
+    </div>
+
+    <script>
+        // DATA PRODUK
+        const products = [
+            { id: 1, name: "Floral Summer Dress", price: 350000, img: "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&q=80&w=400" },
+            { id: 2, name: "Elegant Silk Blouse", price: 225000, img: "https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?auto=format&fit=crop&q=80&w=400" },
+            { id: 3, name: "High-Waist Wide Trousers", price: 275000, img: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&q=80&w=400" },
+            { id: 4, name: "Rose Pastel Cardigan", price: 195000, img: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&q=80&w=400" },
+            { id: 5, name: "Casual Denim Jacket", price: 420000, img: "https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&q=80&w=400" }
+        ];
+
+        let cart = [];
+
+        // JAM REAL-TIME
+        function updateClock() {
+            const now = new Date();
+            const date = now.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const time = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('live-clock').innerText = `${date} | ${time}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // RENDER DAFTAR PRODUK
+        function renderProducts() {
+            const container = document.getElementById('product-list');
+            container.innerHTML = products.map(p => `
+                <div class="bg-white rounded-2xl overflow-hidden border shadow-sm group">
+                    <div class="h-64 overflow-hidden relative">
+                        <img src="${p.img}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-gray-800">${p.name}</h3>
+                        <p class="text-rose-gold font-bold text-lg mb-4">Rp ${p.price.toLocaleString('id-ID')}</p>
+                        <button onclick="addToCart(${p.id})" class="w-full bg-gray-900 text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-rose-gold transition flex items-center justify-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Ke Keranjang
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // LOGIKA KERANJANG
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const inCart = cart.find(item => item.id === id);
+
+            if (inCart) {
+                inCart.qty++;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            renderCart();
+        }
+
+        function updateQty(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                item.qty += delta;
+                if (item.qty <= 0) {
+                    cart = cart.filter(i => i.id !== id);
+                }
+            }
+            renderCart();
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(i => i.id !== id);
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-container');
+            const totalDisplay = document.getElementById('total-price');
+            const emptyText = document.getElementById('empty-cart-text');
+            const payBtn = document.getElementById('btn-pay');
+
+            if (cart.length === 0) {
+                container.innerHTML = '';
+                emptyText.classList.remove('hidden');
+                totalDisplay.innerText = "Rp 0";
+                payBtn.disabled = true;
+                payBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                return;
+            }
+
+            emptyText.classList.add('hidden');
+            payBtn.disabled = false;
+            payBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            let total = 0;
+            container.innerHTML = cart.map(item => {
+                const subtotal = item.price * item.qty;
+                total += subtotal;
+                return `
+                    <div class="flex items-center gap-3 bg-gray-50 p-3 rounded-xl animate-fade">
+                        <img src="${item.img}" class="w-12 h-12 object-cover rounded-lg">
+                        <div class="flex-grow">
+                            <h4 class="text-xs font-bold text-gray-700 truncate w-32">${item.name}</h4>
+                            <p class="text-xs text-rose-gold font-bold">Rp ${subtotal.toLocaleString('id-ID')}</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-white rounded-md border px-1">
+                            <button onclick="updateQty(${item.id}, -1)" class="p-1 hover:text-rose-gold text-sm font-bold">-</button>
+                            <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                            <button onclick="updateQty(${item.id}, 1)" class="p-1 hover:text-rose-gold text-sm font-bold">+</button>
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" class="text-gray-300 hover:text-red-500 transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            totalDisplay.innerText = `Rp ${total.toLocaleString('id-ID')}`;
+            lucide.createIcons();
+        }
+
+        // PROSES PEMBAYARAN (MODAL STRUK)
+        function processPayment() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const method = document.getElementById('payment-method').value;
+            
+            document.getElementById('rec-date').innerText = dateStr;
+            document.getElementById('rec-time').innerText = timeStr;
+            document.getElementById('rec-payment').innerText = method;
+
+            let total = 0;
+            const recItemsContainer = document.getElementById('rec-items');
+            recItemsContainer.innerHTML = cart.map(item => {
+                const subtotal = item.price * item.qty;
+                total += subtotal;
+                return `
+                    <div class="flex justify-between">
+                        <span>${item.name} (x${item.qty})</span>
+                        <span class="font-medium">Rp ${subtotal.toLocaleString('id-ID')}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('rec-total').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+            
+            // Tampilkan Modal
+            document.getElementById('receipt-modal').classList.remove('hidden');
+            document.getElementById('receipt-modal').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('receipt-modal').classList.add('hidden');
+            document.getElementById('receipt-modal').classList.remove('flex');
+            // Reset keranjang setelah belanja selesai
+            cart = [];
+            renderCart();
+        }
+
+        // INIT
+        window.onload = () => {
+            renderProducts();
+        }
+    </script>
+</body>
+</html>
